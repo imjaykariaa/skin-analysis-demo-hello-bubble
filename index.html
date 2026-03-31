@@ -4,86 +4,152 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Bubble — AI Skin Analysis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --aqua:#9AE9FC;--teal:#3BC6BD;--blue:#10CFFE;--lavender:#A9A4F5;
-  --coral:#EE5640;--orange:#F67945;--black:#000;--white:#FFF;
-  --gray:#F5F5F5;--gray-mid:#E0E0E0;--gray-text:#666;
-  --r:30px;--rs:16px;--rp:50px;
-  --font-d:'Arial Black',Impact,sans-serif;
-  --font-h:'Helvetica Neue',Arial,sans-serif;
-  --font-b:'Helvetica Neue',Arial,sans-serif;
+  --aqua:#9AE9FC;
+  --aqua-light:#D4F5FD;
+  --teal:#3BC6BD;
+  --teal-dark:#2A9E97;
+  --blue:#10CFFE;
+  --lavender:#A9A4F5;
+  --lavender-light:#E8E6FD;
+  --coral:#EE5640;
+  --coral-bg:#FDEAE7;
+  --orange:#F67945;
+  --orange-bg:#FFF3E0;
+  --green-bg:#E0F7F4;
+  --black:#0A0A0A;
+  --white:#FFFFFF;
+  --bg:#F8FAFB;
+  --gray:#F2F4F5;
+  --gray-mid:#E0E3E5;
+  --gray-text:#6B7280;
+  --gray-light:#9CA3AF;
+  --r:24px;
+  --rs:14px;
+  --rp:50px;
+  --font-d:'Sora',sans-serif;
+  --font-b:'Space Grotesk','Helvetica Neue',Arial,sans-serif;
 }
-html,body{height:100%;overflow:hidden}
-body{background:#111;display:flex;align-items:center;justify-content:center;font-family:var(--font-b);color:var(--black)}
+html{height:100%;-webkit-text-size-adjust:100%}
+body{min-height:100%;background:var(--bg);font-family:var(--font-b);color:var(--black);line-height:1.5;-webkit-font-smoothing:antialiased}
 
-/* Phone shell */
-.phone{width:390px;height:844px;background:var(--white);border-radius:50px;border:4px solid #222;overflow:hidden;position:relative;box-shadow:0 20px 60px rgba(0,0,0,0.5)}
-.notch{width:150px;height:30px;background:#222;border-radius:0 0 20px 20px;margin:0 auto;position:relative;z-index:100}
-.home-bar{width:134px;height:5px;background:#333;border-radius:5px;position:absolute;bottom:8px;left:50%;transform:translateX(-50%);z-index:100}
+/* Container */
+.app{width:100%;max-width:480px;margin:0 auto;position:relative;overflow:hidden;min-height:100vh;background:var(--white)}
+@media(min-width:768px){
+  body{background:#E2EEF0;display:flex;align-items:center;justify-content:center;padding:24px 0}
+  .app{min-height:90vh;max-height:900px;border-radius:32px;box-shadow:0 20px 80px rgba(59,198,189,.12),0 4px 20px rgba(0,0,0,.08)}
+}
 
-/* Screens container */
-.screens{position:absolute;top:0;left:0;width:100%;height:100%;overflow:hidden}
-.screen{position:absolute;top:0;left:0;width:100%;height:100%;transition:transform 0.4s cubic-bezier(0.4,0,0.2,1),opacity 0.4s;opacity:0;transform:translateX(100%);overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+/* Screens */
+.screens{position:relative;width:100%;min-height:100vh}
+@media(min-width:768px){.screens{min-height:90vh;max-height:900px}}
+.screen{position:absolute;top:0;left:0;width:100%;height:100%;transition:transform .45s cubic-bezier(.4,0,.2,1),opacity .45s;opacity:0;transform:translateX(100%);overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
 .screen.active{opacity:1;transform:translateX(0)}
-.screen.exit-left{opacity:0;transform:translateX(-100%)}
+.screen.exit-left{opacity:0;transform:translateX(-30%)}
 
 /* Shared */
-.btn{display:block;width:calc(100% - 48px);margin:0 auto;padding:16px;background:var(--aqua);border:2px solid var(--black);border-radius:var(--rp);text-align:center;font-family:var(--font-h);font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s}
-.btn:hover{background:var(--teal);color:var(--white)}
-.btn:active{transform:scale(.97)}
-.btn-sm{display:inline-block;padding:8px 20px;font-size:11px;width:auto;margin:0}
-.btn-ghost{background:transparent;border:2px solid var(--black)}
-.btn-ghost:hover{background:var(--black);color:var(--white)}
+.btn{display:block;width:calc(100% - 48px);margin:0 auto;padding:16px;background:var(--black);color:var(--white);border:none;border-radius:var(--rp);text-align:center;font-family:var(--font-d);font-size:14px;font-weight:700;letter-spacing:.03em;cursor:pointer;transition:all .2s;-webkit-tap-highlight-color:transparent}
+.btn:hover{background:#222;transform:translateY(-1px);box-shadow:0 4px 16px rgba(0,0,0,.15)}
+.btn:active{transform:scale(.98)}
+.btn-sm{display:inline-block;padding:10px 20px;font-size:11px;width:auto;margin:0;border-radius:var(--rp);letter-spacing:.04em}
+.btn-aqua{background:var(--aqua);color:var(--black)}
+.btn-aqua:hover{background:var(--teal);color:var(--white)}
 
-/* ========== SCREEN 1: HOMEPAGE ========== */
-.s1-nav{display:flex;justify-content:space-between;align-items:center;padding:8px 20px;padding-top:38px;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
-.s1-logo{font-family:var(--font-d);font-size:20px}
-.s1-nav-r{display:flex;gap:14px;font-size:11px;align-items:center}
-.s1-hero{background:linear-gradient(160deg,#FAFAFA,#E8FAFE 60%,#EDE8FD);padding:40px 24px 32px;text-align:center;position:relative;overflow:hidden}
-.s1-hero::before{content:'';position:absolute;top:-30px;right:-30px;width:140px;height:140px;background:var(--aqua);border-radius:50%;opacity:.25}
-.s1-hero::after{content:'';position:absolute;bottom:20px;left:-20px;width:80px;height:80px;background:var(--lavender);border-radius:50%;opacity:.2}
-.s1-outline{font-family:var(--font-d);font-size:52px;line-height:.95;-webkit-text-stroke:2px var(--black);-webkit-text-fill-color:var(--white);text-transform:uppercase;position:relative;z-index:1}
-.s1-sub{font-size:14px;color:var(--gray-text);margin:16px 0 24px;position:relative;z-index:1;line-height:1.5}
-.s1-face-area{width:120px;height:150px;margin:24px auto 0;background:linear-gradient(135deg,var(--aqua),var(--teal));border-radius:60px 60px 50px 50px;border:2px solid var(--black);display:flex;align-items:center;justify-content:center;position:relative;z-index:1}
-.s1-marquee{background:var(--black);color:var(--white);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;padding:8px 0;overflow:hidden;white-space:nowrap}
-.s1-marquee span{display:inline-block;animation:marquee 12s linear infinite}
-@keyframes marquee{0%{transform:translateX(100%)}100%{transform:translateX(-100%)}}
-.s1-cards{display:flex;gap:10px;padding:16px 20px;overflow-x:auto}
-.s1-card{min-width:140px;height:180px;border-radius:var(--r);border:2px solid var(--black);display:flex;flex-direction:column;justify-content:flex-end;padding:14px;font-weight:800;font-size:13px;text-transform:uppercase;flex-shrink:0}
-.s1-card span{font-size:11px;font-weight:400;text-transform:none;color:var(--gray-text);margin-top:4px}
+/* ===== SCREEN 1: LANDING ===== */
+.s1{min-height:100%}
+.s1-nav{display:flex;justify-content:space-between;align-items:center;padding:20px 24px}
+.s1-logo{font-family:var(--font-d);font-size:22px;font-weight:800;color:var(--black);letter-spacing:-.02em}
+.s1-nav-links{display:flex;gap:16px;font-size:11px;font-weight:600;color:var(--gray-text);text-transform:uppercase;letter-spacing:.08em}
 
-/* ========== SCREEN 2: QUIZ ========== */
-.s2{padding:24px;padding-top:48px;background:var(--white);min-height:100%}
-.s2-progress{display:flex;gap:6px;justify-content:center;margin-bottom:24px}
-.s2-dot{width:40px;height:4px;border-radius:2px;background:var(--gray-mid);transition:background .3s}
-.s2-dot.done{background:var(--teal)}
-.s2-dot.active{background:var(--aqua)}
-.s2-qlabel{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--teal);font-weight:700;margin-bottom:6px}
-.s2-question{font-family:var(--font-h);font-size:22px;font-weight:800;line-height:1.2;margin-bottom:20px}
-.s2-opt{display:block;width:100%;padding:14px 18px;margin-bottom:10px;border-radius:var(--rs);border:2px solid var(--black);background:var(--white);font-size:14px;font-weight:600;text-align:left;cursor:pointer;transition:all .15s;-webkit-tap-highlight-color:transparent}
-.s2-opt:active,.s2-opt.sel{background:var(--aqua);transform:scale(.98)}
+/* Marquee */
+.s1-marquee{background:var(--black);color:var(--white);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;padding:8px 0;overflow:hidden;white-space:nowrap}
+.s1-marquee span{display:inline-block;animation:marquee 18s linear infinite}
+@keyframes marquee{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* Hero */
+.s1-hero{background:linear-gradient(160deg,#FAFAFA,#E8FAFE 50%,#EDE8FD);padding:36px 28px 0;text-align:center;position:relative;overflow:hidden}
+.s1-hero::before{content:'';position:absolute;top:-40px;right:-30px;width:160px;height:160px;background:var(--aqua);border-radius:50%;opacity:.2}
+.s1-hero::after{content:'';position:absolute;bottom:10px;left:-20px;width:100px;height:100px;background:var(--lavender);border-radius:50%;opacity:.15}
+.s1-eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:.15em;color:var(--teal);font-weight:700;margin-bottom:8px;position:relative;z-index:1}
+.s1-title{font-family:var(--font-d);font-size:36px;line-height:1.05;color:var(--black);font-weight:800;position:relative;z-index:1;letter-spacing:-.02em}
+.s1-title em{font-style:normal;background:linear-gradient(135deg,var(--aqua),var(--teal));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.s1-sub{font-size:14px;color:var(--gray-text);margin:14px auto 0;position:relative;z-index:1;max-width:300px;line-height:1.6}
+
+/* Time badge */
+.s1-time{display:inline-flex;align-items:center;gap:6px;background:var(--white);color:var(--black);border-radius:var(--rp);padding:8px 18px;font-size:12px;font-weight:600;margin:18px auto 0;position:relative;z-index:1;border:1px solid var(--gray-mid);box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.s1-time-dot{width:7px;height:7px;border-radius:50%;background:var(--teal);animation:pulse 1.5s ease infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* Face icon */
+.s1-face{width:100px;height:130px;margin:20px auto 0;background:linear-gradient(135deg,var(--aqua),var(--teal));border-radius:50px 50px 42px 42px;display:flex;align-items:center;justify-content:center;position:relative;z-index:1;box-shadow:0 8px 24px rgba(59,198,189,.25)}
+
+/* CTA */
+.s1-cta{padding:24px 24px 0;position:relative;z-index:1}
+.s1-cta-sub{text-align:center;font-size:11px;color:var(--gray-light);margin-top:8px}
+
+/* What we detect */
+.s1-detect{padding:20px 24px 0;position:relative;z-index:1}
+.s1-detect-label{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--gray-light);font-weight:600;text-align:center;margin-bottom:10px}
+.s1-detect-tags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.s1-detect-tag{padding:6px 14px;background:var(--gray);border-radius:var(--rp);font-size:12px;font-weight:500;color:var(--black);border:1px solid var(--gray-mid)}
+
+/* How it works */
+.s1-how{padding:20px 24px 0;position:relative;z-index:1}
+.s1-how-title{font-family:var(--font-d);font-size:17px;font-weight:700;color:var(--black);text-align:center;margin-bottom:12px}
+.s1-steps{display:flex;flex-direction:column;gap:8px}
+.s1-step{display:flex;align-items:center;gap:12px;background:var(--gray);border-radius:var(--rs);padding:12px 16px}
+.s1-step-icon{font-size:18px;flex-shrink:0}
+.s1-step-text{flex:1;font-size:13px;font-weight:600;color:var(--black)}
+.s1-step-text span{font-weight:400;color:var(--gray-text);font-size:11px;display:block;margin-top:1px}
+
+/* Product cards */
+.s1-cards{display:flex;gap:10px;padding:20px 24px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.s1-cards::-webkit-scrollbar{display:none}
+.s1-card{min-width:130px;height:160px;border-radius:var(--r);display:flex;flex-direction:column;justify-content:flex-end;padding:14px;font-weight:700;font-size:13px;flex-shrink:0;position:relative;overflow:hidden}
+.s1-card span{font-size:11px;font-weight:400;color:var(--gray-text);margin-top:3px}
+
+/* Trust strip */
+.s1-trust{display:flex;justify-content:space-around;padding:16px 16px 24px;position:relative;z-index:1}
+.s1-trust-item{text-align:center;flex:1}
+.s1-trust-val{font-family:var(--font-d);font-size:22px;color:var(--black);font-weight:800}
+.s1-trust-label{font-size:9px;text-transform:uppercase;letter-spacing:.06em;color:var(--gray-light);font-weight:600;margin-top:2px}
+
+/* ===== SCREEN 2: QUIZ ===== */
+.s2-quiz{padding:24px;padding-top:20px;background:var(--white);min-height:100%}
+.s2-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.s2-back{font-size:13px;color:var(--gray-text);cursor:pointer;display:flex;align-items:center;gap:4px;background:none;border:none;font-family:var(--font-b)}
+.s2-step{font-size:11px;color:var(--teal);font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.s2-progress{display:flex;gap:4px;margin-bottom:24px}
+.s2-bar{flex:1;height:3px;border-radius:2px;background:var(--gray);transition:background .3s}
+.s2-bar.done{background:var(--black)}
+.s2-bar.active{background:var(--aqua)}
+.s2-qlabel{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--teal);font-weight:700;margin-bottom:6px}
+.s2-question{font-family:var(--font-d);font-size:22px;font-weight:700;line-height:1.2;margin-bottom:20px;color:var(--black)}
+.s2-opt{display:block;width:100%;padding:14px 18px;margin-bottom:10px;border-radius:var(--rs);border:1.5px solid var(--gray-mid);background:var(--white);font-size:14px;font-weight:500;text-align:left;cursor:pointer;transition:all .2s;font-family:var(--font-b);-webkit-tap-highlight-color:transparent}
+.s2-opt:hover{border-color:var(--teal);background:var(--aqua-light)}
+.s2-opt:active,.s2-opt.sel{background:var(--black);color:var(--white);border-color:var(--black);transform:scale(.98)}
 .s2-opt small{display:block;font-size:11px;color:var(--gray-text);font-weight:400;margin-top:2px}
-.s2-back{font-size:13px;color:var(--gray-text);text-align:center;margin-top:16px;cursor:pointer}
+.s2-opt:active small,.s2-opt.sel small{color:rgba(255,255,255,.6)}
 
-/* ========== SCREEN 3: CAMERA ========== */
-.s3{background:#111;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:48px 24px 40px;color:var(--white)}
-.s3-top{text-align:center}
-.s3-logo{font-family:var(--font-d);font-size:22px;margin-bottom:6px}
-.s3-hint{font-size:13px;color:rgba(255,255,255,.5)}
-.s3-frame{width:240px;height:300px;border:3px dashed var(--aqua);border-radius:120px 120px 100px 100px;display:flex;align-items:center;justify-content:center;position:relative}
-.s3-frame-text{font-size:16px;color:rgba(255,255,255,.6);text-align:center;line-height:1.4}
-.s3-capture{width:72px;height:72px;border-radius:50%;background:var(--aqua);border:4px solid var(--white);cursor:pointer;box-shadow:0 0 30px rgba(154,233,252,.4);transition:transform .15s}
-.s3-capture:active{transform:scale(.9)}
+/* ===== SCREEN 3: SDK PLACEHOLDER ===== */
+.s3-sdk{background:#111;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 24px;color:var(--white)}
+.s3-sdk-title{font-family:var(--font-d);font-size:20px;font-weight:700;color:var(--aqua);margin-bottom:8px}
+.s3-sdk-sub{font-size:13px;color:rgba(255,255,255,.4);margin-bottom:24px}
+.s3-sdk-box{width:200px;height:250px;border:2px dashed var(--aqua);border-radius:100px 100px 80px 80px;display:flex;align-items:center;justify-content:center;margin-bottom:24px;opacity:.4}
+.s3-sdk-box-text{font-size:13px;color:var(--white);text-align:center;line-height:1.5}
+.s3-sdk-skip{font-size:12px;color:rgba(255,255,255,.4);cursor:pointer;text-decoration:underline;margin-top:12px}
 
-/* ========== SCREEN 4: ANALYZING ========== */
-.s4{background:linear-gradient(180deg,#E8FAFE,var(--white) 50%,#EDE8FD);min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 24px}
-.s4-ring{width:120px;height:120px;border-radius:50%;border:4px solid var(--aqua);display:flex;align-items:center;justify-content:center;margin-bottom:28px;animation:pulse 2s ease-in-out infinite;position:relative}
-@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.06);opacity:.7}}
-.s4-ring::before{content:'';position:absolute;width:140px;height:140px;border-radius:50%;border:2px solid var(--teal);opacity:.3;animation:pulse 2s ease-in-out infinite .4s}
+/* ===== SCREEN 4: ANALYZING ===== */
+.s4-analyze{background:linear-gradient(180deg,#E8FAFE,var(--white) 50%,#EDE8FD);min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 24px}
+.s4-ring{width:120px;height:120px;border-radius:50%;border:4px solid var(--aqua);display:flex;align-items:center;justify-content:center;margin-bottom:28px;animation:ring-pulse 2s ease-in-out infinite;position:relative}
+@keyframes ring-pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.06);opacity:.7}}
+.s4-ring::before{content:'';position:absolute;width:140px;height:140px;border-radius:50%;border:2px solid var(--teal);opacity:.3;animation:ring-pulse 2s ease-in-out infinite .4s}
 .s4-inner{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--aqua),var(--teal))}
-.s4-title{font-family:var(--font-h);font-size:22px;font-weight:800;margin-bottom:6px}
+.s4-title{font-family:var(--font-d);font-size:20px;font-weight:700;margin-bottom:6px}
 .s4-sub{font-size:14px;color:var(--gray-text)}
 .s4-dots{display:flex;gap:8px;margin-top:20px}
 .s4-d{width:10px;height:10px;border-radius:50%;animation:bounce 1.4s ease-in-out infinite}
@@ -91,165 +157,206 @@ body{background:#111;display:flex;align-items:center;justify-content:center;font
 .s4-d:nth-child(2){background:var(--teal);animation-delay:.2s}
 .s4-d:nth-child(3){background:var(--lavender);animation-delay:.4s}
 @keyframes bounce{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-10px)}}
-.s4-fact{margin-top:36px;padding:14px 18px;background:rgba(154,233,252,.12);border-radius:var(--rs);font-size:13px;color:var(--gray-text);max-width:280px;line-height:1.5}
+.s4-fact{margin-top:36px;padding:14px 18px;background:rgba(154,233,252,.1);border-radius:var(--rs);font-size:13px;color:var(--gray-text);max-width:280px;line-height:1.5}
 .s4-fact strong{color:var(--teal);display:block;font-size:10px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
 
-/* ========== SCREEN 5: REPORT ========== */
-.s5{background:var(--gray);padding-bottom:40px;min-height:100%}
-.s5-hdr{background:linear-gradient(135deg,var(--aqua),var(--teal));padding:40px 24px 20px;border-radius:0 0 var(--r) var(--r);text-align:center}
-.s5-htitle{font-family:var(--font-d);font-size:30px;text-transform:uppercase;-webkit-text-stroke:1.5px var(--black);-webkit-text-fill-color:var(--white);line-height:.95}
-.s5-hsub{font-size:12px;color:rgba(0,0,0,.5);margin-top:6px}
+/* ===== SCREEN 5: REPORT ===== */
+.s5-report{background:var(--bg);padding-bottom:40px;min-height:100%}
+.s5-hdr{background:linear-gradient(135deg,var(--aqua),var(--teal));padding:40px 24px 24px;border-radius:0 0 var(--r) var(--r);text-align:center;position:relative;overflow:hidden}
+.s5-hdr::before{content:'';position:absolute;top:-20px;right:-20px;width:100px;height:100px;background:radial-gradient(circle,rgba(255,255,255,.15),transparent);border-radius:50%}
+.s5-htitle{font-family:var(--font-d);font-size:26px;font-weight:800;color:var(--white);line-height:1.1;position:relative;z-index:1}
+.s5-hsub{font-size:12px;color:rgba(255,255,255,.6);margin-top:6px;position:relative;z-index:1}
 
 /* Overview card */
-.s5-ov{margin:-12px 16px 14px;background:var(--white);border-radius:var(--r);padding:24px 18px;box-shadow:0 4px 20px rgba(0,0,0,.06);text-align:center;position:relative;z-index:2}
-.s5-ring{width:130px;height:130px;border-radius:50%;background:conic-gradient(var(--teal) 0% 80%,var(--gray-mid) 80% 100%);display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
-.s5-ring-in{width:100px;height:100px;border-radius:50%;background:var(--white);display:flex;flex-direction:column;align-items:center;justify-content:center}
-.s5-rnum{font-family:var(--font-d);font-size:34px;line-height:1}
-.s5-rlabel{font-size:10px;color:var(--teal);font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-top:2px}
-.s5-badges{display:flex;gap:6px;justify-content:center;margin:12px 0;flex-wrap:wrap}
-.s5-badge{padding:5px 12px;border-radius:var(--rp);border:2px solid var(--black);font-size:11px;font-weight:700;background:var(--white)}
-.s5-badge span{font-weight:400;color:var(--gray-text);font-size:10px;display:block}
-.s5-headline{font-size:13px;color:var(--gray-text);line-height:1.5;margin-top:8px}
-.s5-headline strong{color:var(--black)}
+.s5-ov{margin:-14px 16px 16px;background:var(--white);border-radius:var(--r);padding:24px 20px;box-shadow:0 4px 24px rgba(0,0,0,.06);text-align:center;position:relative;z-index:2}
+.score-ring{width:130px;height:130px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;position:relative}
+.score-ring svg{position:absolute;top:0;left:0;width:100%;height:100%;transform:rotate(-90deg)}
+.score-ring circle{fill:none;stroke-width:6;stroke-linecap:round}
+.score-ring .ring-bg{stroke:var(--gray)}
+.score-ring .ring-fill{stroke:var(--teal);transition:stroke-dashoffset 1.5s ease}
+.score-num{font-family:var(--font-d);font-size:36px;color:var(--black);line-height:1;position:relative;z-index:1;font-weight:800}
+.score-label{font-size:10px;color:var(--teal);font-weight:700;text-transform:uppercase;letter-spacing:.05em;position:relative;z-index:1}
+.s5-badges{display:flex;gap:8px;justify-content:center;margin:14px 0;flex-wrap:wrap}
+.s5-badge{padding:6px 14px;border-radius:var(--rp);border:1.5px solid var(--gray-mid);background:var(--white);font-size:12px;font-weight:700;color:var(--black)}
+.s5-badge span{font-weight:400;color:var(--gray-light);font-size:10px;display:block}
+.s5-summary{font-size:13px;color:var(--gray-text);line-height:1.6;margin-top:8px}
+.s5-summary strong{color:var(--black)}
+
+/* Section titles */
+.stitle{font-family:var(--font-d);font-size:16px;font-weight:700;color:var(--black);padding:0 16px;margin:20px 0 12px}
 
 /* Face map */
-.s5-facemap{margin:0 16px 14px;background:var(--white);border-radius:var(--r);padding:18px 12px 14px;border:2px solid var(--black)}
-.s5-fm-title{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--teal);text-align:center;margin-bottom:10px}
-.s5-fm-wrap{position:relative;width:100%;aspect-ratio:3/4;border-radius:20px;overflow:hidden}
-.s5-fm-img{width:100%;height:100%;object-fit:cover;filter:brightness(1.02)}
-/* Hotspot overlays */
-.hotspot{position:absolute;border-radius:50%;border:2px dashed;opacity:.65;pointer-events:none}
-.hotspot.red{border-color:var(--coral);background:rgba(238,86,64,.12)}
-.hotspot.orange{border-color:var(--orange);background:rgba(246,121,69,.12)}
-.hotspot.green{border-color:var(--teal);background:rgba(59,198,189,.1)}
-/* Pin labels */
+.facemap{margin:0 16px 16px;background:var(--white);border-radius:var(--r);padding:18px 14px 14px;box-shadow:0 2px 12px rgba(0,0,0,.04)}
+.fm-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--teal);text-align:center;margin-bottom:12px}
+.fm-wrap{position:relative;width:100%;aspect-ratio:3/4;border-radius:var(--rs);overflow:hidden;background:var(--gray)}
+.fm-img{width:100%;height:100%;object-fit:cover}
+.hotspot{position:absolute;border-radius:50%;border:1.5px dashed;opacity:.5;pointer-events:none}
+.hotspot.red{border-color:var(--coral);background:rgba(238,86,64,.1)}
+.hotspot.orange{border-color:var(--orange);background:rgba(246,121,69,.1)}
+.hotspot.green{border-color:var(--teal);background:rgba(59,198,189,.08)}
 .pin{position:absolute;display:flex;align-items:center;gap:0;z-index:3}
-.pin-tag{padding:4px 8px;border-radius:6px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.15);backdrop-filter:blur(4px)}
-.pin-tag.red{background:rgba(238,86,64,.9);color:#fff}
-.pin-tag.orange{background:rgba(246,121,69,.9);color:#fff}
-.pin-tag.green{background:rgba(59,198,189,.9);color:#fff}
+.pin-tag{padding:4px 8px;border-radius:6px;font-size:9px;font-weight:700;letter-spacing:.02em;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.12);backdrop-filter:blur(4px)}
+.pin-tag.red{background:rgba(238,86,64,.92);color:#fff}
+.pin-tag.orange{background:rgba(246,121,69,.92);color:#fff}
+.pin-tag.green{background:rgba(59,198,189,.92);color:#fff}
 .pin-tag small{font-weight:400;opacity:.8;margin-left:4px}
-.pin-line{height:2px;width:20px;flex-shrink:0}
+.pin-line{height:1.5px;width:16px;flex-shrink:0}
 .pin-line.red{background:var(--coral)}
 .pin-line.orange{background:var(--orange)}
 .pin-line.green{background:var(--teal)}
-.pin-dot{width:10px;height:10px;border-radius:50%;border:2px solid #fff;flex-shrink:0;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.pin-dot{width:8px;height:8px;border-radius:50%;border:1.5px solid #fff;flex-shrink:0;box-shadow:0 1px 4px rgba(0,0,0,.2)}
 .pin-dot.red{background:var(--coral)}
 .pin-dot.orange{background:var(--orange)}
 .pin-dot.green{background:var(--teal)}
-.s5-fm-legend{display:flex;gap:14px;justify-content:center;margin-top:10px}
+.fm-legend{display:flex;gap:14px;justify-content:center;margin-top:10px}
 .leg{display:flex;align-items:center;gap:4px;font-size:9px;font-weight:600;color:var(--gray-text)}
-.leg-d{width:8px;height:8px;border-radius:50%}
-
-/* Section titles */
-.s5-stitle{font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;padding:0 16px;margin:18px 0 10px}
+.leg-d{width:7px;height:7px;border-radius:50%}
 
 /* Concern cards */
-.s5-cc{margin:0 16px 10px;background:var(--white);border-radius:var(--r);padding:16px 18px;border:2px solid var(--black)}
-.s5-cc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
-.s5-cc-name{font-weight:800;font-size:15px}
-.sev{font-size:10px;font-weight:700;text-transform:uppercase;padding:3px 8px;border-radius:var(--rp)}
-.sev.att{background:#FDEAE7;color:var(--coral)}
-.sev.avg{background:#FFF3E0;color:var(--orange)}
-.sev.good{background:#E0F7F4;color:var(--teal)}
-.s5-bar{height:6px;background:var(--gray-mid);border-radius:3px;margin:6px 0;overflow:hidden}
-.s5-fill{height:100%;border-radius:3px}
-.s5-fill.low{background:linear-gradient(90deg,var(--coral),var(--orange))}
-.s5-fill.mid{background:linear-gradient(90deg,var(--orange),#FFC107)}
-.s5-fill.hi{background:linear-gradient(90deg,var(--aqua),var(--teal))}
-.s5-cc-score{font-size:11px;font-weight:700;color:var(--gray-text)}
-.s5-cc-insight{font-size:12px;color:var(--gray-text);line-height:1.5;margin-top:6px}
+.cc{margin:0 16px 10px;background:var(--white);border-radius:var(--r);padding:16px 18px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.cc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.cc-name{font-weight:700;font-size:15px;color:var(--black)}
+.sev{font-size:10px;font-weight:700;text-transform:uppercase;padding:4px 10px;border-radius:var(--rp);letter-spacing:.03em}
+.sev.att{background:var(--coral-bg);color:var(--coral)}
+.sev.avg{background:var(--orange-bg);color:var(--orange)}
+.sev.good{background:var(--green-bg);color:var(--teal)}
+.cc-bar{height:5px;background:var(--gray);border-radius:3px;margin:4px 0;overflow:hidden}
+.cc-fill{height:100%;border-radius:3px;transition:width 1s ease}
+.cc-fill.low{background:linear-gradient(90deg,var(--coral),var(--orange))}
+.cc-fill.mid{background:linear-gradient(90deg,var(--orange),#FFC107)}
+.cc-fill.hi{background:linear-gradient(90deg,var(--aqua),var(--teal))}
+.cc-score{font-size:11px;font-weight:600;color:var(--gray-light)}
+.cc-insight{font-size:12px;color:var(--gray-text);line-height:1.6;margin-top:6px}
 
 /* Routine */
-.s5-rout-hdr{font-family:var(--font-d);font-size:22px;text-transform:uppercase;-webkit-text-stroke:1.5px var(--black);-webkit-text-fill-color:var(--white);text-align:center;padding:20px 16px 2px}
-.s5-rout-ctx{text-align:center;font-size:12px;color:var(--gray-text);padding:0 24px 12px}
-.s5-rlabel2{font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.06em;padding:0 16px;margin:12px 0 6px;display:flex;align-items:center;gap:6px}
-.s5-pc{margin:0 16px 10px;background:var(--white);border-radius:var(--r);border:2px solid var(--black);padding:14px;display:flex;gap:12px}
-.s5-pc-img{width:64px;height:64px;border-radius:var(--rs);border:2px solid var(--black);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:22px}
-.s5-pc-info{flex:1}
-.s5-pc-step{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--teal);font-weight:700}
-.s5-pc-name{font-weight:800;font-size:15px;margin:1px 0}
-.s5-pc-why{font-size:11px;color:var(--gray-text);line-height:1.4;margin-bottom:6px}
-.s5-pc-bot{display:flex;justify-content:space-between;align-items:center}
-.s5-pc-price{font-weight:800;font-size:15px}
+.rlabel{font-family:var(--font-d);font-weight:700;font-size:13px;letter-spacing:.04em;padding:0 16px;margin:14px 0 8px;display:flex;align-items:center;gap:6px;color:var(--black)}
+.pc{margin:0 16px 10px;background:var(--white);border-radius:var(--r);padding:14px;display:flex;gap:12px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.pc-img{width:60px;height:60px;border-radius:var(--rs);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:20px}
+.pc-info{flex:1}
+.pc-step{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--teal);font-weight:700}
+.pc-name{font-weight:700;font-size:14px;margin:2px 0;color:var(--black)}
+.pc-why{font-size:11px;color:var(--gray-text);line-height:1.4;margin-bottom:6px}
+.pc-bot{display:flex;justify-content:space-between;align-items:center}
+.pc-price{font-weight:700;font-size:14px;color:var(--black)}
 
 /* Tips */
-.s5-tip{margin:0 16px 10px;background:var(--white);border-radius:var(--r);padding:14px 16px;border-left:4px solid var(--lavender);display:flex;gap:10px}
-.s5-tip-icon{font-size:18px;flex-shrink:0}
-.s5-tip-t{font-size:12px;color:var(--gray-text);line-height:1.5}
-.s5-tip-t strong{color:var(--black)}
+.tip{margin:0 16px 10px;background:var(--white);border-radius:var(--r);padding:14px 16px;border-left:4px solid var(--lavender);box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.tip-icon{font-size:16px;flex-shrink:0}
+.tip-t{font-size:12px;color:var(--gray-text);line-height:1.6}
+.tip-t strong{color:var(--black)}
 
 /* Share */
-.s5-share{text-align:center;padding:20px 16px 8px}
-.s5-share-title{font-weight:800;font-size:14px}
-.s5-share-sub{font-size:12px;color:var(--gray-text);margin-top:2px}
-.s5-share-btns{display:flex;gap:10px;justify-content:center;margin-top:10px}
-.s5-sb{width:40px;height:40px;border-radius:50%;border:2px solid var(--black);display:flex;align-items:center;justify-content:center;cursor:pointer;background:var(--white);font-size:14px}
-.s5-retake{margin-top:12px;font-size:12px;color:var(--teal);font-weight:700;text-decoration:underline;cursor:pointer}
+.share{text-align:center;padding:20px 16px 8px}
+.share-title{font-family:var(--font-d);font-size:15px;font-weight:700;color:var(--black)}
+.share-sub{font-size:12px;color:var(--gray-text);margin-top:2px}
+.share-btns{display:flex;gap:10px;justify-content:center;margin-top:12px}
+.share-btn{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--gray-mid);display:flex;align-items:center;justify-content:center;cursor:pointer;background:var(--white);font-size:14px;transition:all .2s}
+.share-btn:hover{border-color:var(--teal);background:var(--aqua-light)}
+.retake{margin-top:14px;font-size:12px;color:var(--teal);font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 
-/* Dividers */
-.divider{height:1px;background:var(--gray-mid);margin:6px 16px}
-
-/* Page label */
-.page-label{position:absolute;top:8px;right:16px;font-size:9px;color:rgba(0,0,0,.25);font-weight:700;letter-spacing:.1em;text-transform:uppercase;z-index:10}
+.divider{height:1px;background:var(--gray-mid);margin:8px 16px}
 </style>
 </head>
 <body>
 
-<div class="phone">
-  <div class="notch"></div>
-  <div class="home-bar"></div>
+<div class="app">
   <div class="screens">
 
-    <!-- ===== SCREEN 1: HOMEPAGE ===== -->
+    <!-- ===== SCREEN 1: LANDING ===== -->
     <div class="screen active" id="s1">
-      <div class="s1-nav">
-        <div class="s1-logo">BUBBLE</div>
-        <div class="s1-nav-r">
-          <span>Shop</span>
-          <span>About</span>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+      <div class="s1">
+        <div class="s1-nav">
+          <div class="s1-logo">bubble</div>
+          <div class="s1-nav-links"><span>Shop</span><span>About</span></div>
         </div>
-      </div>
-      <div class="s1-marquee"><span>FREE SHIPPING ON ORDERS $35+ &nbsp;&nbsp;&bull;&nbsp;&nbsp; FRAGRANCE-FREE ALWAYS &nbsp;&nbsp;&bull;&nbsp;&nbsp; CRUELTY-FREE &amp; VEGAN &nbsp;&nbsp;&bull;&nbsp;&nbsp; FREE SHIPPING ON ORDERS $35+</span></div>
-      <div class="s1-hero">
-        <div class="s1-outline">FACE<br>THE<br>FACTS</div>
-        <p class="s1-sub">Get your free AI skin analysis<br>& a personalized Bubble routine</p>
-        <div class="btn" onclick="goTo('s2')" style="width:auto;display:inline-block;padding:14px 36px">TAKE THE SKIN QUIZ</div>
-        <div class="s1-face-area">
-          <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5"><circle cx="12" cy="8" r="5"/><path d="M3 21c0-4.97 4.03-9 9-9s9 4.03 9 9"/></svg>
+
+        <div class="s1-marquee"><span>FREE SHIPPING ON ORDERS $35+ &nbsp;&bull;&nbsp; FRAGRANCE-FREE ALWAYS &nbsp;&bull;&nbsp; CRUELTY-FREE &amp; VEGAN &nbsp;&bull;&nbsp; FREE SHIPPING ON ORDERS $35+ &nbsp;&bull;&nbsp; FRAGRANCE-FREE ALWAYS &nbsp;&bull;&nbsp; CRUELTY-FREE &amp; VEGAN &nbsp;&bull;&nbsp; </span></div>
+
+        <div class="s1-hero">
+          <div class="s1-eyebrow">Free AI Skin Analysis</div>
+          <div class="s1-title">Face The <em>Facts</em></div>
+          <div class="s1-sub">Take a quick selfie and get a personalized skin report with a Bubble routine made just for you.</div>
+          <div class="s1-time"><div class="s1-time-dot"></div> Takes just 60 seconds</div>
+          <div class="s1-face">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5"><circle cx="12" cy="8" r="5"/><path d="M3 21c0-4.97 4.03-9 9-9s9 4.03 9 9"/></svg>
+          </div>
         </div>
-      </div>
-      <div class="s1-cards">
-        <div class="s1-card" style="background:linear-gradient(135deg,#E8FAFE,#B2F0FC)">Cleansers<span>Fresh Start &rarr;</span></div>
-        <div class="s1-card" style="background:linear-gradient(135deg,#EDE8FD,#D1C4E9)">Moisturizers<span>Slam Dunk &rarr;</span></div>
-        <div class="s1-card" style="background:linear-gradient(135deg,#FFF9C4,#FFECB3)">SPF<span>Solar Mate &rarr;</span></div>
+
+        <div class="s1-cta">
+          <div class="btn" onclick="goTo('s2')">Take The Skin Quiz</div>
+          <div class="s1-cta-sub">No sign-up &bull; No downloads &bull; 100% private</div>
+        </div>
+
+        <div class="s1-detect">
+          <div class="s1-detect-label">What We Analyze</div>
+          <div class="s1-detect-tags">
+            <div class="s1-detect-tag">Acne</div>
+            <div class="s1-detect-tag">Dark Spots</div>
+            <div class="s1-detect-tag">Texture</div>
+            <div class="s1-detect-tag">Pores</div>
+            <div class="s1-detect-tag">Hydration</div>
+            <div class="s1-detect-tag">Fine Lines</div>
+          </div>
+        </div>
+
+        <div class="s1-how">
+          <div class="s1-how-title">How It Works</div>
+          <div class="s1-steps">
+            <div class="s1-step">
+              <div class="s1-step-icon">&#x1F4F7;</div>
+              <div class="s1-step-text">Take a selfie <span>Our AI scans 12+ skin parameters instantly</span></div>
+            </div>
+            <div class="s1-step">
+              <div class="s1-step-icon">&#x1F50D;</div>
+              <div class="s1-step-text">Answer a few questions <span>So we can personalize your routine</span></div>
+            </div>
+            <div class="s1-step">
+              <div class="s1-step-icon">&#x1F4CA;</div>
+              <div class="s1-step-text">See your skin report <span>Detailed analysis with concern scores</span></div>
+            </div>
+            <div class="s1-step">
+              <div class="s1-step-icon">&#x2728;</div>
+              <div class="s1-step-text">Get your Bubble routine <span>Products picked for YOUR skin</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="s1-cards">
+          <div class="s1-card" style="background:linear-gradient(135deg,#E8FAFE,#B2F0FC)">Cleansers<span>Fresh Start &rarr;</span></div>
+          <div class="s1-card" style="background:linear-gradient(135deg,#EDE8FD,#D1C4E9)">Moisturizers<span>Slam Dunk &rarr;</span></div>
+          <div class="s1-card" style="background:linear-gradient(135deg,#FFF9C4,#FFECB3)">SPF<span>Solar Mate &rarr;</span></div>
+          <div class="s1-card" style="background:linear-gradient(135deg,#FDEAE7,#F8BBD0)">Serums<span>Level Up &rarr;</span></div>
+        </div>
+
+        <div class="s1-trust">
+          <div class="s1-trust-item"><div class="s1-trust-val">12+</div><div class="s1-trust-label">Parameters<br>Analyzed</div></div>
+          <div class="s1-trust-item"><div class="s1-trust-val">60s</div><div class="s1-trust-label">Quick<br>Analysis</div></div>
+          <div class="s1-trust-item"><div class="s1-trust-val">100%</div><div class="s1-trust-label">Private<br>&amp; Secure</div></div>
+        </div>
       </div>
     </div>
 
     <!-- ===== SCREEN 2: QUIZ ===== -->
     <div class="screen" id="s2">
-      <div class="s2" id="quiz-container"></div>
+      <div class="s2-quiz" id="quiz-container"></div>
     </div>
 
-    <!-- ===== SCREEN 3: CAMERA ===== -->
+    <!-- ===== SCREEN 3: SDK PLACEHOLDER (Camera + Analysis handled by SDK) ===== -->
     <div class="screen" id="s3">
-      <div class="s3">
-        <div class="s3-top">
-          <div class="s3-logo">BUBBLE</div>
-          <div class="s3-hint">Center your face in the frame</div>
+      <div class="s3-sdk">
+        <div class="s3-sdk-title">GlamAR SDK</div>
+        <div class="s3-sdk-sub">Camera capture + face mesh analysis handled by SDK</div>
+        <div class="s3-sdk-box">
+          <div class="s3-sdk-box-text">Face scan<br>in progress...</div>
         </div>
-        <div class="s3-frame">
-          <div class="s3-frame-text">Show us<br>that face! 😊</div>
-        </div>
-        <div class="s3-capture" onclick="goTo('s4')"></div>
+        <div class="btn btn-aqua" onclick="goTo('s4')" style="width:auto;display:inline-block;padding:14px 32px">Skip to Report (Demo)</div>
+        <div class="s3-sdk-skip" onclick="goTo('s4')">This screen is handled by your SDK</div>
       </div>
     </div>
 
     <!-- ===== SCREEN 4: ANALYZING ===== -->
     <div class="screen" id="s4">
-      <div class="s4">
+      <div class="s4-analyze">
         <div class="s4-ring"><div class="s4-inner"></div></div>
         <div class="s4-title">Reading your skin story...</div>
         <div class="s4-sub">This takes about 5 seconds</div>
@@ -263,280 +370,78 @@ body{background:#111;display:flex;align-items:center;justify-content:center;font
 
     <!-- ===== SCREEN 5: REPORT ===== -->
     <div class="screen" id="s5">
-      <div class="s5">
-        <div class="s5-hdr">
-          <div style="height:30px"></div>
-          <div class="s5-htitle">YOUR SKIN<br>REPORT</div>
-          <div class="s5-hsub">Analyzed just now</div>
-        </div>
-
-        <!-- Overview -->
-        <div class="s5-ov">
-          <div class="s5-ring"><div class="s5-ring-in"><div class="s5-rnum">80</div><div class="s5-rlabel">Looking Good!</div></div></div>
-          <div class="s5-badges">
-            <div class="s5-badge"><span>Skin Age</span>25</div>
-            <div class="s5-badge"><span>Type</span>Combo</div>
-            <div class="s5-badge"><span>Tone</span>Medium</div>
-          </div>
-          <div class="s5-headline">Your skin is <strong>doing well</strong> overall, but could use help with <strong>dark spots</strong> and <strong>texture</strong>.</div>
-        </div>
-
-        <!-- Face Map -->
-        <div class="s5-facemap">
-          <div class="s5-fm-title">Detected Concern Zones</div>
-          <div class="s5-fm-wrap">
-            <img class="s5-fm-img" src="https://images.unsplash.com/photo-1580489944761-15a19d654956?w=360&h=480&fit=crop&crop=face&auto=format&q=80" alt="Face analysis">
-
-            <!-- Hotspot zones -->
-            <div class="hotspot red" style="top:18%;left:8%;width:28%;height:18%"></div>
-            <div class="hotspot red" style="top:18%;right:8%;width:28%;height:18%"></div>
-            <div class="hotspot orange" style="top:55%;left:30%;width:40%;height:15%;border-radius:40%"></div>
-            <div class="hotspot orange" style="top:38%;left:10%;width:18%;height:20%;border-radius:30%"></div>
-            <div class="hotspot orange" style="top:38%;right:10%;width:18%;height:20%;border-radius:30%"></div>
-
-            <!-- Pins - Left side -->
-            <div class="pin" style="top:22%;left:2%">
-              <div class="pin-tag red">Dark Spots <small>38</small></div>
-              <div class="pin-line red"></div>
-              <div class="pin-dot red"></div>
-            </div>
-            <div class="pin" style="top:42%;left:2%">
-              <div class="pin-tag green">Pores <small>82</small></div>
-              <div class="pin-line green"></div>
-              <div class="pin-dot green"></div>
-            </div>
-            <div class="pin" style="top:72%;left:2%">
-              <div class="pin-tag green">Hydration <small>78</small></div>
-              <div class="pin-line green"></div>
-              <div class="pin-dot green"></div>
-            </div>
-
-            <!-- Pins - Right side -->
-            <div class="pin" style="top:12%;right:2%;flex-direction:row-reverse">
-              <div class="pin-tag orange">Post-Acne <small>52</small></div>
-              <div class="pin-line orange"></div>
-              <div class="pin-dot orange"></div>
-            </div>
-            <div class="pin" style="top:58%;right:2%;flex-direction:row-reverse">
-              <div class="pin-tag orange">Texture <small>55</small></div>
-              <div class="pin-line orange"></div>
-              <div class="pin-dot orange"></div>
-            </div>
-            <div class="pin" style="top:35%;right:2%;flex-direction:row-reverse">
-              <div class="pin-tag green">Fine Lines <small>90</small></div>
-              <div class="pin-line green"></div>
-              <div class="pin-dot green"></div>
-            </div>
-          </div>
-          <div class="s5-fm-legend">
-            <div class="leg"><div class="leg-d" style="background:var(--coral)"></div>Needs Attention</div>
-            <div class="leg"><div class="leg-d" style="background:var(--orange)"></div>Average</div>
-            <div class="leg"><div class="leg-d" style="background:var(--teal)"></div>Good</div>
-          </div>
-        </div>
-
-        <!-- Concerns -->
-        <div class="s5-stitle">Your Concerns</div>
-
-        <div class="s5-cc">
-          <div class="s5-cc-top"><div class="s5-cc-name">Dark Spots</div><div class="sev att">Needs Attention</div></div>
-          <div class="s5-bar"><div class="s5-fill low" style="width:38%"></div></div>
-          <div class="s5-cc-score">38 / 100</div>
-          <div class="s5-cc-insight">Uneven pigmentation on cheeks and forehead. Since dark spots are your top concern, we've prioritized Vitamin C and Niacinamide in your routine.</div>
-        </div>
-
-        <div class="s5-cc">
-          <div class="s5-cc-top"><div class="s5-cc-name">Texture</div><div class="sev avg">Average</div></div>
-          <div class="s5-bar"><div class="s5-fill mid" style="width:55%"></div></div>
-          <div class="s5-cc-score">55 / 100</div>
-          <div class="s5-cc-insight">Some roughness around nose and chin. A gentle exfoliant 2-3x per week can smooth things out without irritating your sensitive skin.</div>
-        </div>
-
-        <div class="s5-cc">
-          <div class="s5-cc-top"><div class="s5-cc-name">Post-Acne Marks</div><div class="sev avg">Average</div></div>
-          <div class="s5-bar"><div class="s5-fill mid" style="width:52%"></div></div>
-          <div class="s5-cc-score">52 / 100</div>
-          <div class="s5-cc-insight">Faint marks from past breakouts. These respond well to Azelaic Acid and consistent SPF use.</div>
-        </div>
-
-        <div class="s5-cc">
-          <div class="s5-cc-top"><div class="s5-cc-name">Hydration</div><div class="sev good">Good</div></div>
-          <div class="s5-bar"><div class="s5-fill hi" style="width:78%"></div></div>
-          <div class="s5-cc-score">78 / 100</div>
-          <div class="s5-cc-insight">Moisture barrier looks healthy! Keep it that way with a lightweight, non-comedogenic moisturizer.</div>
-        </div>
-
-        <div class="s5-cc">
-          <div class="s5-cc-top"><div class="s5-cc-name">Pores</div><div class="sev good">Good</div></div>
-          <div class="s5-bar"><div class="s5-fill hi" style="width:82%"></div></div>
-          <div class="s5-cc-score">82 / 100</div>
-          <div class="s5-cc-insight">Your pores are in great shape. A gentle cleanser is all you need to keep them clear.</div>
-        </div>
-
-        <div class="s5-cc">
-          <div class="s5-cc-top"><div class="s5-cc-name">Fine Lines</div><div class="sev good">Good</div></div>
-          <div class="s5-bar"><div class="s5-fill hi" style="width:90%"></div></div>
-          <div class="s5-cc-score">90 / 100</div>
-          <div class="s5-cc-insight">No visible signs of aging. Starting SPF now is the best prevention — future you will thank you!</div>
-        </div>
-
-        <div class="divider"></div>
-
-        <!-- Routine -->
-        <div class="s5-rout-hdr">YOUR BUBBLE<br>ROUTINE</div>
-        <div class="s5-rout-ctx">Based on your combo skin, dark spot concern &amp; simple routine preference</div>
-
-        <div class="s5-rlabel2"><span style="font-size:16px">☀️</span> AM Routine</div>
-
-        <div class="s5-pc">
-          <div class="s5-pc-img" style="background:linear-gradient(135deg,#E8FAFE,#B2F0FC)">🧴</div>
-          <div class="s5-pc-info">
-            <div class="s5-pc-step">Step 1: Cleanse</div>
-            <div class="s5-pc-name">Fresh Start</div>
-            <div class="s5-pc-why">Gel cleanser that removes overnight buildup without stripping your combo skin.</div>
-            <div class="s5-pc-bot"><div class="s5-pc-price">$14</div><div class="btn btn-sm">Add to Bag</div></div>
-          </div>
-        </div>
-
-        <div class="s5-pc">
-          <div class="s5-pc-img" style="background:linear-gradient(135deg,#E8F5E9,#C8E6C9)">💧</div>
-          <div class="s5-pc-info">
-            <div class="s5-pc-step">Step 2: Treat</div>
-            <div class="s5-pc-name">Level Up</div>
-            <div class="s5-pc-why">Vitamin C serum that directly targets the dark spots we detected — your #1 concern.</div>
-            <div class="s5-pc-bot"><div class="s5-pc-price">$15</div><div class="btn btn-sm">Add to Bag</div></div>
-          </div>
-        </div>
-
-        <div class="s5-pc">
-          <div class="s5-pc-img" style="background:linear-gradient(135deg,#FCE4EC,#F8BBD0)">✨</div>
-          <div class="s5-pc-info">
-            <div class="s5-pc-step">Step 3: Moisturize</div>
-            <div class="s5-pc-name">Slam Dunk</div>
-            <div class="s5-pc-why">Lightweight hydrator that won't clog pores — perfect for your combo skin's T-zone.</div>
-            <div class="s5-pc-bot"><div class="s5-pc-price">$10</div><div class="btn btn-sm">Add to Bag</div></div>
-          </div>
-        </div>
-
-        <div class="s5-pc">
-          <div class="s5-pc-img" style="background:linear-gradient(135deg,#FFFDE7,#FFF9C4)">☀️</div>
-          <div class="s5-pc-info">
-            <div class="s5-pc-step">Step 4: Protect</div>
-            <div class="s5-pc-name">Solar Mate</div>
-            <div class="s5-pc-why">SPF prevents dark spots from getting darker while your serum works its magic.</div>
-            <div class="s5-pc-bot"><div class="s5-pc-price">$19</div><div class="btn btn-sm">Add to Bag</div></div>
-          </div>
-        </div>
-
-        <div class="s5-rlabel2"><span style="font-size:16px">🌙</span> PM Routine</div>
-
-        <div class="s5-pc">
-          <div class="s5-pc-img" style="background:linear-gradient(135deg,#E3F2FD,#BBDEFB)">🧴</div>
-          <div class="s5-pc-info">
-            <div class="s5-pc-step">Step 1: Deep Cleanse</div>
-            <div class="s5-pc-name">Come Clean</div>
-            <div class="s5-pc-why">Azelaic Acid clay cleanser — tackles post-acne marks while clearing daily buildup.</div>
-            <div class="s5-pc-bot"><div class="s5-pc-price">$19</div><div class="btn btn-sm">Add to Bag</div></div>
-          </div>
-        </div>
-
-        <div class="s5-pc">
-          <div class="s5-pc-img" style="background:linear-gradient(135deg,#E8F5E9,#A5D6A7)">💧</div>
-          <div class="s5-pc-info">
-            <div class="s5-pc-step">Step 2: Treatment</div>
-            <div class="s5-pc-name">Water Slide</div>
-            <div class="s5-pc-why">Hyaluronic Acid treatment — works overnight to smooth the texture roughness we detected.</div>
-            <div class="s5-pc-bot"><div class="s5-pc-price">$17</div><div class="btn btn-sm">Add to Bag</div></div>
-          </div>
-        </div>
-
-        <div class="s5-pc">
-          <div class="s5-pc-img" style="background:linear-gradient(135deg,#EDE7F6,#D1C4E9)">🌙</div>
-          <div class="s5-pc-info">
-            <div class="s5-pc-step">Step 3: Night Moisturize</div>
-            <div class="s5-pc-name">Cloud Surf</div>
-            <div class="s5-pc-why">Rich enough for overnight repair, light enough for combo skin. Locks in your PM treatments.</div>
-            <div class="s5-pc-bot"><div class="s5-pc-price">$16</div><div class="btn btn-sm">Add to Bag</div></div>
-          </div>
-        </div>
-
-        <div class="btn" style="margin-top:16px">SHOP YOUR FULL ROUTINE</div>
-        <div style="text-align:center;font-size:11px;color:var(--gray-text);margin:6px 0 12px">7 products &middot; $110 total</div>
-
-        <div class="divider"></div>
-
-        <!-- Tips -->
-        <div class="s5-stitle">Skin Tips For You</div>
-
-        <div class="s5-tip">
-          <div class="s5-tip-icon">☀️</div>
-          <div class="s5-tip-t"><strong>SPF is your dark spot eraser.</strong> Sunscreen prevents existing spots from darkening. Apply Solar Mate as your last AM step — even on cloudy days.</div>
-        </div>
-        <div class="s5-tip">
-          <div class="s5-tip-icon">💧</div>
-          <div class="s5-tip-t"><strong>Layer light to heavy.</strong> With combo skin, apply thinnest products first (serum → moisturizer → SPF) to maximize absorption.</div>
-        </div>
-        <div class="s5-tip">
-          <div class="s5-tip-icon">🌙</div>
-          <div class="s5-tip-t"><strong>Your skin repairs at night.</strong> Since you're sometimes sensitive, introduce Water Slide every other night for the first 2 weeks.</div>
-        </div>
-
-        <div class="divider"></div>
-
-        <!-- Share -->
-        <div class="s5-share">
-          <div class="s5-share-title">Share Your Results</div>
-          <div class="s5-share-sub">Show your friends how healthy your skin is</div>
-          <div class="s5-share-btns">
-            <div class="s5-sb" style="background:var(--aqua)">📤</div>
-            <div class="s5-sb">📋</div>
-            <div class="s5-sb">💬</div>
-          </div>
-          <div class="s5-retake" onclick="goTo('s1')">Start Over</div>
-        </div>
-
-        <div style="height:30px"></div>
-      </div>
+      <div class="s5-report" id="report-container"></div>
     </div>
 
   </div>
 </div>
 
 <script>
-// Quiz data
+// ===== MOCK DATA (mirrors GlamAR API response) =====
+const mockApiResponse = {
+  skinData: {
+    total_skin_score: 80,
+    skin_age: 25,
+    skin_type: "Combo",
+    skin_tone: "Medium",
+    skin_health: "Good",
+    summary: "Your skin is <strong>doing well</strong> overall, but could use help with <strong>dark spots</strong> and <strong>texture</strong>. We've built a Bubble routine to target exactly that.",
+    concerns: [
+      { name: "Dark Spots", value: 38, severity: "Needs Attention",
+        description: "Uneven pigmentation on cheeks and forehead. Since dark spots are your top concern, we've prioritized Vitamin C and Niacinamide in your routine." },
+      { name: "Texture", value: 55, severity: "Average",
+        description: "Some roughness around nose and chin. A gentle exfoliant 2-3x per week can smooth things out without irritating your sensitive skin." },
+      { name: "Post-Acne Marks", value: 52, severity: "Average",
+        description: "Faint marks from past breakouts. These respond well to Azelaic Acid and consistent SPF use." },
+      { name: "Hydration", value: 78, severity: "Good",
+        description: "Moisture barrier looks healthy! Keep it that way with a lightweight, non-comedogenic moisturizer." },
+      { name: "Pores", value: 82, severity: "Good",
+        description: "Your pores are in great shape. A gentle cleanser is all you need to keep them clear." },
+      { name: "Fine Lines", value: 90, severity: "Good",
+        description: "No visible signs of aging. Starting SPF now is the best prevention — future you will thank you!" }
+    ]
+  }
+};
+
+const amProducts = [
+  { step: "Cleanse", name: "Fresh Start", why: "Gel cleanser that removes overnight buildup without stripping your combo skin.", price: "$14", emoji: "\u{1F9F4}", bg: "linear-gradient(135deg,#E8FAFE,#B2F0FC)" },
+  { step: "Treat", name: "Level Up", why: "Vitamin C serum that directly targets the dark spots we detected — your #1 concern.", price: "$15", emoji: "\u{1F4A7}", bg: "linear-gradient(135deg,#E8F5E9,#C8E6C9)" },
+  { step: "Moisturize", name: "Slam Dunk", why: "Lightweight hydrator that won't clog pores — perfect for your combo skin's T-zone.", price: "$10", emoji: "\u2728", bg: "linear-gradient(135deg,#FCE4EC,#F8BBD0)" },
+  { step: "Protect", name: "Solar Mate", why: "SPF prevents dark spots from getting darker while your serum works its magic.", price: "$19", emoji: "\u2600\uFE0F", bg: "linear-gradient(135deg,#FFFDE7,#FFF9C4)" }
+];
+
+const pmProducts = [
+  { step: "Deep Cleanse", name: "Come Clean", why: "Azelaic Acid clay cleanser — tackles post-acne marks while clearing daily buildup.", price: "$19", emoji: "\u{1F9F4}", bg: "linear-gradient(135deg,#E3F2FD,#BBDEFB)" },
+  { step: "Treatment", name: "Water Slide", why: "Hyaluronic Acid treatment — works overnight to smooth the texture roughness we detected.", price: "$17", emoji: "\u{1F4A7}", bg: "linear-gradient(135deg,#E8F5E9,#A5D6A7)" },
+  { step: "Night Moisturize", name: "Cloud Surf", why: "Rich enough for overnight repair, light enough for combo skin. Locks in your PM treatments.", price: "$16", emoji: "\u{1F319}", bg: "linear-gradient(135deg,#EDE7F6,#D1C4E9)" }
+];
+
+// ===== QUIZ =====
 const quizData = [
-  {
-    q: "How does your skin usually react to new products?",
+  { q: "How does your skin usually react to new products?",
     opts: [
       { label: "Never reacts", desc: "I can try anything" },
       { label: "Sometimes irritated", desc: "Occasional redness or breakouts" },
       { label: "Very sensitive", desc: "Reacts to most new products" }
-    ]
-  },
-  {
-    q: "What bothers you most about your skin?",
+    ]},
+  { q: "What bothers you most about your skin?",
     opts: [
       { label: "Acne & Breakouts", desc: "Pimples, whiteheads, blackheads" },
       { label: "Dullness", desc: "Lack of glow, tired-looking skin" },
       { label: "Dark Spots", desc: "Pigmentation, uneven tone" },
       { label: "Dryness & Flaking", desc: "Tight, dehydrated feel" }
-    ]
-  },
-  {
-    q: "How many steps do you prefer in your routine?",
+    ]},
+  { q: "How many steps do you prefer in your routine?",
     opts: [
       { label: "Keep it simple", desc: "3 steps max — I'm busy" },
       { label: "I'm committed", desc: "5+ steps, bring it on" }
-    ]
-  },
-  {
-    q: "What's your skincare budget comfort zone?",
+    ]},
+  { q: "What's your skincare budget comfort zone?",
     opts: [
       { label: "Under $30", desc: "Keep it affordable" },
       { label: "$30 – $60", desc: "Happy to invest a bit" },
       { label: "$60+", desc: "Quality over everything" }
-    ]
-  }
+    ]}
 ];
 
 let currentQ = 0;
@@ -546,11 +451,11 @@ function renderQuiz() {
   const d = quizData[currentQ];
   const total = quizData.length;
 
-  let dots = '<div class="s2-progress">';
+  let bars = '<div class="s2-progress">';
   for (let i = 0; i < total; i++) {
-    dots += `<div class="s2-dot ${i < currentQ ? 'done' : i === currentQ ? 'active' : ''}"></div>`;
+    bars += `<div class="s2-bar ${i < currentQ ? 'done' : i === currentQ ? 'active' : ''}"></div>`;
   }
-  dots += '</div>';
+  bars += '</div>';
 
   let opts = '';
   d.opts.forEach((o, idx) => {
@@ -558,70 +463,206 @@ function renderQuiz() {
   });
 
   c.innerHTML = `
-    <div style="height:24px"></div>
-    ${dots}
-    <div class="s2-qlabel">Question ${currentQ + 1} of ${total}</div>
+    <div class="s2-top">
+      <button class="s2-back" onclick="${currentQ > 0 ? 'prevQ()' : "goTo('s1')"}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        Back
+      </button>
+      <div class="s2-step">${currentQ + 1} of ${total}</div>
+    </div>
+    ${bars}
+    <div class="s2-qlabel">Question ${currentQ + 1}</div>
     <div class="s2-question">${d.q}</div>
     ${opts}
-    ${currentQ > 0 ? '<div class="s2-back" onclick="prevQ()">← Back</div>' : '<div class="s2-back" onclick="goTo(\'s1\')">← Back to home</div>'}
   `;
-  c.style.paddingTop = '48px';
 }
 
 function selectOpt(el, idx) {
   document.querySelectorAll('#quiz-container .s2-opt').forEach(o => o.classList.remove('sel'));
   el.classList.add('sel');
-
   setTimeout(() => {
-    if (currentQ < quizData.length - 1) {
-      currentQ++;
-      renderQuiz();
-    } else {
-      currentQ = 0;
-      goTo('s3');
-    }
+    if (currentQ < quizData.length - 1) { currentQ++; renderQuiz(); }
+    else { currentQ = 0; goTo('s3'); }
   }, 300);
 }
 
 function prevQ() {
-  if (currentQ > 0) {
-    currentQ--;
-    renderQuiz();
-  }
+  if (currentQ > 0) { currentQ--; renderQuiz(); }
 }
 
-// Screen navigation
+// ===== REPORT RENDERER =====
+function renderReport(data) {
+  const sd = data.skinData;
+  const score = sd.total_skin_score;
+  const circumference = 2 * Math.PI * 58;
+  const offset = circumference - (score / 100) * circumference;
+
+  const sortedConcerns = [...sd.concerns].sort((a, b) => a.value - b.value);
+
+  function sevClass(sev) { return sev === 'Needs Attention' ? 'att' : sev === 'Good' ? 'good' : 'avg'; }
+  function fillClass(val) { return val < 50 ? 'low' : val < 75 ? 'mid' : 'hi'; }
+  function pinColor(sev) { return sev === 'Needs Attention' ? 'red' : sev === 'Good' ? 'green' : 'orange'; }
+  const healthLabel = score >= 80 ? 'Looking Good!' : score >= 60 ? 'On Track' : 'Room to Grow';
+
+  let concernCards = '';
+  sortedConcerns.forEach(c => {
+    concernCards += `
+      <div class="cc">
+        <div class="cc-top"><div class="cc-name">${c.name}</div><div class="sev ${sevClass(c.severity)}">${c.severity}</div></div>
+        <div class="cc-bar"><div class="cc-fill ${fillClass(c.value)}" style="width:${c.value}%"></div></div>
+        <div class="cc-score">${c.value} / 100</div>
+        <div class="cc-insight">${c.description}</div>
+      </div>`;
+  });
+
+  const pinPositions = [
+    { concern: sortedConcerns[0], top: '22%', left: '2%', side: 'left' },
+    { concern: sortedConcerns[1], top: '42%', left: '2%', side: 'left' },
+    { concern: sortedConcerns[2], top: '68%', left: '2%', side: 'left' },
+    { concern: sortedConcerns[3], top: '12%', right: '2%', side: 'right' },
+    { concern: sortedConcerns[4], top: '35%', right: '2%', side: 'right' },
+    { concern: sortedConcerns[5], top: '58%', right: '2%', side: 'right' }
+  ];
+  let pins = '';
+  pinPositions.forEach(p => {
+    if (!p.concern) return;
+    const col = pinColor(p.concern.severity);
+    const style = p.side === 'left' ? `top:${p.top};left:${p.left}` : `top:${p.top};right:${p.right};flex-direction:row-reverse`;
+    pins += `<div class="pin" style="${style}"><div class="pin-tag ${col}">${p.concern.name} <small>${p.concern.value}</small></div><div class="pin-line ${col}"></div><div class="pin-dot ${col}"></div></div>`;
+  });
+
+  function productCards(products) {
+    return products.map((p, i) => `
+      <div class="pc">
+        <div class="pc-img" style="background:${p.bg}">${p.emoji}</div>
+        <div class="pc-info">
+          <div class="pc-step">Step ${i + 1}: ${p.step}</div>
+          <div class="pc-name">${p.name}</div>
+          <div class="pc-why">${p.why}</div>
+          <div class="pc-bot"><div class="pc-price">${p.price}</div><div class="btn btn-sm btn-aqua">Add to Bag</div></div>
+        </div>
+      </div>`).join('');
+  }
+
+  document.getElementById('report-container').innerHTML = `
+    <div class="s5-hdr">
+      <div style="height:16px"></div>
+      <div class="s5-htitle">Your Skin<br>Report</div>
+      <div class="s5-hsub">Analyzed just now</div>
+    </div>
+
+    <div class="s5-ov">
+      <div class="score-ring">
+        <svg viewBox="0 0 130 130"><circle class="ring-bg" cx="65" cy="65" r="58"/><circle class="ring-fill" cx="65" cy="65" r="58" stroke-dasharray="${circumference}" stroke-dashoffset="${offset}"/></svg>
+        <div style="display:flex;flex-direction:column;align-items:center">
+          <div class="score-num">${score}</div>
+          <div class="score-label">${healthLabel}</div>
+        </div>
+      </div>
+      <div class="s5-badges">
+        <div class="s5-badge"><span>Skin Age</span>${sd.skin_age}</div>
+        <div class="s5-badge"><span>Type</span>${sd.skin_type}</div>
+        <div class="s5-badge"><span>Tone</span>${sd.skin_tone}</div>
+      </div>
+      <div class="s5-summary">${sd.summary}</div>
+    </div>
+
+    <!-- Face Map -->
+    <div class="facemap">
+      <div class="fm-title">Detected Concern Zones</div>
+      <div class="fm-wrap">
+        <img class="fm-img" src="https://images.unsplash.com/photo-1580489944761-15a19d654956?w=360&h=480&fit=crop&crop=face&auto=format&q=80" alt="Face analysis">
+        <div class="hotspot red" style="top:18%;left:8%;width:28%;height:18%"></div>
+        <div class="hotspot red" style="top:18%;right:8%;width:28%;height:18%"></div>
+        <div class="hotspot orange" style="top:55%;left:30%;width:40%;height:15%;border-radius:40%"></div>
+        <div class="hotspot orange" style="top:38%;left:10%;width:18%;height:20%;border-radius:30%"></div>
+        <div class="hotspot orange" style="top:38%;right:10%;width:18%;height:20%;border-radius:30%"></div>
+        ${pins}
+      </div>
+      <div class="fm-legend">
+        <div class="leg"><div class="leg-d" style="background:var(--coral)"></div>Needs Attention</div>
+        <div class="leg"><div class="leg-d" style="background:var(--orange)"></div>Average</div>
+        <div class="leg"><div class="leg-d" style="background:var(--teal)"></div>Good</div>
+      </div>
+    </div>
+
+    <!-- Concern Cards -->
+    <div class="stitle">Your Concerns</div>
+    ${concernCards}
+
+    <div class="divider"></div>
+
+    <!-- Routine -->
+    <div style="text-align:center;padding:16px 16px 0">
+      <div class="stitle" style="text-align:center;padding:0;margin-bottom:4px">Your Bubble Routine</div>
+      <div style="font-size:12px;color:var(--gray-text)">Based on your ${sd.skin_type.toLowerCase()} skin, dark spot concern &amp; quiz answers</div>
+    </div>
+
+    <div class="rlabel">\u2600\uFE0F Morning Routine</div>
+    ${productCards(amProducts)}
+
+    <div class="rlabel">\u{1F319} PM Routine</div>
+    ${productCards(pmProducts)}
+
+    <div class="btn" style="margin-top:16px">Shop Your Full Routine</div>
+    <div style="text-align:center;font-size:11px;color:var(--gray-text);margin:6px 0 12px">7 products &middot; $110 total</div>
+
+    <div class="divider"></div>
+
+    <!-- Tips -->
+    <div class="stitle">Skin Tips For You</div>
+
+    <div class="tip">
+      <div class="tip-t"><strong>SPF is your dark spot eraser.</strong> Sunscreen prevents existing spots from darkening. Apply Solar Mate as your last AM step — even on cloudy days.</div>
+    </div>
+    <div class="tip">
+      <div class="tip-t"><strong>Layer light to heavy.</strong> With combo skin, apply thinnest products first (serum \u2192 moisturizer \u2192 SPF) to maximize absorption.</div>
+    </div>
+    <div class="tip">
+      <div class="tip-t"><strong>Your skin repairs at night.</strong> Since you're sometimes sensitive, introduce Water Slide every other night for the first 2 weeks.</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Share -->
+    <div class="share">
+      <div class="share-title">Share Your Results</div>
+      <div class="share-sub">Show your friends how healthy your skin is</div>
+      <div class="share-btns">
+        <div class="share-btn" style="background:var(--aqua-light)">\u{1F4E4}</div>
+        <div class="share-btn">\u{1F4CB}</div>
+        <div class="share-btn">\u{1F4AC}</div>
+      </div>
+      <div class="retake" onclick="goTo('s1')">Start Over</div>
+    </div>
+    <div style="height:30px"></div>
+  `;
+}
+
+// ===== SCREEN NAVIGATION =====
 let currentScreen = 's1';
 
 function goTo(id) {
   if (id === currentScreen) return;
-
   const cur = document.getElementById(currentScreen);
   const next = document.getElementById(id);
-
   cur.classList.remove('active');
   cur.classList.add('exit-left');
   next.classList.add('active');
-
-  // Reset scroll position
   next.scrollTop = 0;
-
-  setTimeout(() => { cur.classList.remove('exit-left'); }, 500);
+  setTimeout(() => cur.classList.remove('exit-left'), 500);
   currentScreen = id;
 
-  // Render quiz when entering s2
-  if (id === 's2') {
-    currentQ = 0;
-    renderQuiz();
-  }
-
-  // Auto-advance from analyzing screen
+  if (id === 's2') { currentQ = 0; renderQuiz(); }
   if (id === 's4') {
-    setTimeout(() => goTo('s5'), 3500);
+    setTimeout(() => {
+      renderReport(mockApiResponse);
+      goTo('s5');
+    }, 3500);
   }
 }
 
-// Initialize
+// Init
 renderQuiz();
 </script>
 
